@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% load account socialaccount %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+  <h2>Login</h2>
+
+  {# Errores generales del formulario #}
+  {% if form.non_field_errors %}
+    <div class="alert alert-danger">
+      {% for error in form.non_field_errors %}
+        {{ error }}
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <form method="POST" action="{% url 'account_login' %}">
+    {% csrf_token %}
+    
+    {# Campo Email #}
+    <div class="form-group">
+      <label for="{{ form.login.id_for_label }}" class="form-label">
+        Correo electrónico:
+      </label>
+      <input type="email" 
+             name="{{ form.login.name }}"
+             id="{{ form.login.id_for_label }}"
+             class="form-control"
+             placeholder="Dirección de correo electrónico"
+             required>
+      {% if form.login.errors %}
+        <div class="text-danger mt-1">
+          {% for error in form.login.errors %}{{ error }}{% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    {# Campo Contraseña #}
+    <div class="form-group">
+      <label for="{{ form.password.id_for_label }}" class="form-label">
+        Contraseña:
+      </label>
+      <input type="password" 
+             name="{{ form.password.name }}"
+             id="{{ form.password.id_for_label }}"
+             class="form-control"
+             placeholder="Contraseña"
+             required>
+      {% if form.password.errors %}
+        <div class="text-danger mt-1">
+          {% for error in form.password.errors %}{{ error }}{% endfor %}
+        </div>
+      {% endif %}
+      <a href="{% url 'account_reset_password' %}" 
+         style="font-size: 0.9rem; display: inline-block; margin-top: 0.5rem;">
+        ¿Ha olvidado tu contraseña?
+      </a>
+    </div>
+
+    {# Recordarme #}
+    <div class="form-group">
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <input type="checkbox" 
+               name="{{ form.remember.name }}"
+               id="{{ form.remember.id_for_label }}">
+        <label for="{{ form.remember.id_for_label }}" style="margin: 0;">
+          Recordarme
+        </label>
+      </div>
+    </div>
+
+    {# IMPORTANTE: conserva el ?next=/... para volver al carrito, etc. #}
+    {% if redirect_field_value %}
+      <input type="hidden"
+             name="{{ redirect_field_name }}"
+             value="{{ redirect_field_value }}">
+    {% endif %}
+
+    <button type="submit" class="btn btn-primary w-100 mt-3">
+      Ingresar
+    </button>
+  </form>
+
+  <hr style="margin: 2rem 0;">
+
+  {# Social login (solo funciona si configuraste las SocialApp) #}
+  <div class="text-center">
+    <p style="color: #6b7280;">O ingresá con:</p>
+    <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+      <a href="{% provider_login_url 'google' next=redirect_field_value %}"
+         class="btn btn-secondary flex-fill">
+        Google
+      </a>
+      {% comment %} <a href="{% provider_login_url 'github' next=redirect_field_value %}"
+         class="btn btn-secondary flex-fill">
+        GitHub
+      </a> {% endcomment %}
+    </div>
+    
+    <p style="margin-top: 1.5rem;">
+      ¿No tenés cuenta?
+      <a href="{% url 'account_signup' %}" style="font-weight: 600;">
+        Registrate
+      </a>
+    </p>
+  </div>
+</div>
+{% endblock %}

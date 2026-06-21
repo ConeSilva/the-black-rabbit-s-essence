@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% load custom_filters %}
+{% block title %}Detalle del pedido{% endblock %}
+
+{% block content %}
+<div style="max-width: 1000px; margin: 0 auto;">
+  
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <a href="{% url 'user-profile' %}" class="btn btn-secondary">
+      ← Volver a mis pedidos
+    </a>
+
+    <!-- Botón descargar PDF -->
+    <a href="{% url 'cart-invoice-pdf' pedido.id %}" class="btn btn-success">
+      📄 Descargar factura PDF
+    </a>
+  </div>
+
+  <!-- Info del pedido -->
+  <div style="background: white; border-radius: 20px; padding: 2rem; box-shadow: var(--shadow-md); margin-bottom: 2rem;">
+    
+    <div style="text-align: center; padding-bottom: 2rem; border-bottom: 2px solid rgba(0,0,0,0.05); margin-bottom: 2rem;">
+      <h2 style="font-size: 2rem; margin-bottom: 0.5rem;">
+        Pedido {{ pedido.numero_pedido }}
+      </h2>
+      <p style="color: var(--text-secondary);">
+        {{ pedido.creado_en|date:"d/m/Y H:i" }}
+      </p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; margin-bottom: 2rem;">
+      
+      <div>
+        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 0.5rem;">
+          Estado de pago:
+        </p>
+        <span class="badge" style="font-size: 1rem;">
+          {{ pedido.get_estado_display }}
+        </span>
+      </div>
+
+      <div>
+        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 0.5rem;">
+          Estado de envío:
+        </p>
+        <span class="badge" style="background: linear-gradient(135deg, #6366f1, #8b5cf6); font-size: 1rem;">
+          {{ pedido.get_estado_envio_display }}
+        </span>
+      </div>
+
+      <div>
+        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 0.5rem;">
+          Total:
+        </p>
+        <p style="font-size: 1.8rem; font-weight: 700; color: var(--accent);">
+          {{ pedido.total|precio_ar }}
+        </p>
+      </div>
+
+    </div>
+
+    <!-- Datos del comprador -->
+    <div style="background: linear-gradient(135deg, rgba(201, 169, 97, 0.05), rgba(232, 213, 168, 0.05)); padding: 1.5rem; border-radius: 12px;">
+      <h5 style="margin-bottom: 1rem; font-weight: 700;">
+        Datos del comprador
+      </h5>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+        <div>
+          <p style="color: var(--text-secondary); font-size: 0.85rem;">Nombre:</p>
+          <p style="font-weight: 600;">{{ pedido.usuario.first_name }} {{ pedido.usuario.last_name }}</p>
+        </div>
+        <div>
+          <p style="color: var(--text-secondary); font-size: 0.85rem;">Email:</p>
+          <p style="font-weight: 600;">{{ pedido.usuario.email }}</p>
+        </div>
+        <div>
+          <p style="color: var(--text-secondary); font-size: 0.85rem;">Domicilio:</p>
+          <p style="font-weight: 600;">
+            {% if pedido.usuario.profile.domicilio %}
+              {{ pedido.usuario.profile.domicilio }}
+            {% else %}
+              No especificado
+            {% endif %}
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Productos del pedido -->
+  <div style="background: white; border-radius: 20px; overflow: hidden; box-shadow: var(--shadow-md);">
+    <div style="background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; padding: 1.5rem;">
+      <h4 style="margin: 0; font-weight: 700;">
+        Productos
+      </h4>
+    </div>
+
+    <table class="table" style="margin: 0;">
+      <thead>
+        <tr>
+          <th>Producto</th>
+          <th class="text-center">Cantidad</th>
+          <th class="text-center">Precio unitario</th>
+          <th class="text-center">Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in pedido.items.all %}
+          <tr>
+            <td>
+              <div style="display: flex; align-items: center; gap: 1rem;">
+                {% if item.producto.imagen %}
+                  <img src="{{ item.producto.imagen.url }}" 
+                       style="width: 60px; height: 60px; border-radius: 8px; object-fit: cover;"
+                       alt="{{ item.producto.nombre }}">
+                {% endif %}
+                <div>
+                  <p style="font-weight: 600; margin-bottom: 0.25rem;">
+                    {{ item.producto.nombre }}
+                  </p>
+                  <p style="color: var(--text-secondary); font-size: 0.85rem; margin: 0;">
+                    {{ item.producto.get_tipo_display }}
+                  </p>
+                </div>
+              </div>
+            </td>
+            <td class="text-center" style="font-weight: 600;">
+              {{ item.cantidad }}
+            </td>
+            <td class="text-center" style="font-weight: 600;">
+              {{ item.precio_unitario|precio_ar }}
+            </td>
+            <td class="text-center" style="font-weight: 700; color: var(--accent); font-size: 1.1rem;">
+              {{ item.subtotal|precio_ar }}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr style="background: linear-gradient(135deg, rgba(201, 169, 97, 0.05), rgba(232, 213, 168, 0.05));">
+          <th colspan="3" class="text-end" style="padding: 1.5rem;">
+            <span style="font-size: 1.2rem;">Total:</span>
+          </th>
+          <th class="text-center" style="padding: 1.5rem;">
+            <span style="font-size: 1.8rem; color: var(--accent);">
+              {{ pedido.total|precio_ar }}
+            </span>
+          </th>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+</div>
+
+<style>
+  @media print {
+    .btn, nav, .navbar {
+      display: none !important;
+    }
+  }
+</style>
+{% endblock %}

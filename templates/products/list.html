@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% load custom_filters %}
+
+{% block content %}
+<h2 class="mb-4">Productos</h2>
+
+{% if user.is_authenticated and user.rol != "buyer" %}
+  <a href="{% url 'product-create' %}" class="btn btn-primary mb-4">
+    Subir nuevo perfume
+  </a>
+{% endif %}
+
+<!-- FILTROS ORGANIZADOS -->
+<div class="filter-section">
+  
+  <!-- Grupo: Reset y Mis Perfumes -->
+  <div class="filter-group">
+    <a href="{% url 'product-list' %}" class="btn btn-secondary">
+      Todos los perfumes
+    </a>
+    
+    {% if user.is_authenticated %}
+      <a href="?filtro=mios{% if request.GET.tipo %}&tipo={{ request.GET.tipo }}{% endif %}{% if request.GET.genero %}&genero={{ request.GET.genero }}{% endif %}"
+         class="btn btn-secondary">
+        Mis perfumes
+      </a>
+    {% endif %}
+  </div>
+
+  <!-- Grupo: Filtro por TIPO -->
+  <div class="filter-group">
+    <label>Filtrar por tipo:</label>
+    
+    <a href="?tipo=dulce{% if request.GET.genero %}&genero={{ request.GET.genero }}{% endif %}{% if request.GET.filtro %}&filtro={{ request.GET.filtro }}{% endif %}"
+       class="{% if request.GET.tipo == 'dulce' %}active{% endif %}">
+       Dulce
+    </a>
+
+    <a href="?tipo=amaderado{% if request.GET.genero %}&genero={{ request.GET.genero }}{% endif %}{% if request.GET.filtro %}&filtro={{ request.GET.filtro }}{% endif %}"
+       class="{% if request.GET.tipo == 'amaderado' %}active{% endif %}">
+       Amaderado
+    </a>
+
+    <a href="?tipo=floral{% if request.GET.genero %}&genero={{ request.GET.genero }}{% endif %}{% if request.GET.filtro %}&filtro={{ request.GET.filtro }}{% endif %}"
+       class="{% if request.GET.tipo == 'floral' %}active{% endif %}">
+       Floral
+    </a>
+
+    <a href="?tipo=oriental{% if request.GET.genero %}&genero={{ request.GET.genero }}{% endif %}{% if request.GET.filtro %}&filtro={{ request.GET.filtro }}{% endif %}"
+       class="{% if request.GET.tipo == 'oriental' %}active{% endif %}">
+       Oriental
+    </a>
+
+    <a href="?tipo=citrico{% if request.GET.genero %}&genero={{ request.GET.genero }}{% endif %}{% if request.GET.filtro %}&filtro={{ request.GET.filtro }}{% endif %}"
+       class="{% if request.GET.tipo == 'citrico' %}active{% endif %}">
+       Cítrico
+    </a>
+  </div>
+
+  <!-- Grupo: Filtro por GÉNERO -->
+  <div class="filter-group">
+    <label>Género:</label>
+    
+    <a href="?genero=men{% if request.GET.tipo %}&tipo={{ request.GET.tipo }}{% endif %}{% if request.GET.filtro %}&filtro={{ request.GET.filtro }}{% endif %}"
+       class="{% if request.GET.genero == 'men' %}active{% endif %}">
+       Hombre
+    </a>
+
+    <a href="?genero=women{% if request.GET.tipo %}&tipo={{ request.GET.tipo }}{% endif %}{% if request.GET.filtro %}&filtro={{ request.GET.filtro }}{% endif %}"
+       class="{% if request.GET.genero == 'women' %}active{% endif %}">
+       Mujer
+    </a>
+
+    <a href="?genero=unisex{% if request.GET.tipo %}&tipo={{ request.GET.tipo }}{% endif %}{% if request.GET.filtro %}&filtro={{ request.GET.filtro }}{% endif %}"
+       class="{% if request.GET.genero == 'unisex' %}active{% endif %}">
+       Unisex
+    </a>
+  </div>
+
+</div>
+
+<!-- GRID DE PRODUCTOS CENTRADO -->
+<div class="row">
+    {% for p in productos %}
+    <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+        <div class="card">
+
+            {% if p.imagen %}
+            <a href="{% url 'product-detail' p.id %}">
+                <img src="{{ p.imagen.url }}" class="card-img-top" alt="{{ p.nombre }}">
+            </a>
+            {% else %}
+            <div style="height: 300px; background: linear-gradient(135deg, #e0e0e0, #f5f5f5); display: flex; align-items: center; justify-content: center;">
+                <span style="font-size: 3rem; opacity: 0.3;">📦</span>
+            </div>
+            {% endif %}
+
+            <div class="card-body">
+                <h5 class="card-title">
+                    <a href="{% url 'product-detail' p.id %}" style="color: white; text-decoration: none;">
+                        {{ p.nombre }}
+                    </a>
+                </h5>
+                
+                <p class="card-text">
+                    <strong>{{ p.precio|precio_ar }}</strong> 
+                </p>
+                <p class="card-text" style="font-size: 0.9rem; opacity: 0.8;">
+                    {{ p.get_tipo_display }}
+                </p>
+
+                <form method="post" action="{% url 'cart-add' p.id %}" class="mt-3">
+                   {% csrf_token %}
+                   <button type="submit" class="btn btn-success w-100">
+                      Agregar al carrito
+                  </button>
+                </form>
+
+                {% if user.is_authenticated and user == p.usuario and user.rol != "buyer" %}
+                    <div class="mt-3 d-flex gap-2">
+                        <a href="{% url 'product-edit' p.id %}" class="btn btn-warning flex-fill">Editar</a>
+                        <a href="{% url 'product-delete' p.id %}" class="btn btn-danger flex-fill">Eliminar</a>
+                    </div>
+                {% endif %}
+
+            </div>
+
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5">
+        <p style="font-size: 1.2rem; color: #6b7280;">No se encontraron productos</p>
+        <a href="{% url 'product-list' %}" class="btn btn-secondary mt-2">Ver todos</a>
+    </div>
+    {% endfor %}
+</div>
+
+
+<!-- PAGINACIÓN -->
+{% if productos.paginator.num_pages > 1 %}
+<nav aria-label="Page navigation" class="mt-5">
+  <ul class="pagination justify-content-center">
+
+    {% if productos.has_previous %}
+    <li class="page-item">
+      <a class="page-link"
+         href="?page={{ productos.previous_page_number }}
+                {% if request.GET.tipo %}&tipo={{ request.GET.tipo }}{% endif %}
+                {% if request.GET.genero %}&genero={{ request.GET.genero }}{% endif %}
+                {% if request.GET.filtro %}&filtro={{ request.GET.filtro }}{% endif %}">
+        Anterior
+      </a>
+    </li>
+    {% endif %}
+
+    <li class="page-item disabled">
+      <span class="page-link">
+        Página {{ productos.number }} de {{ productos.paginator.num_pages }}
+      </span>
+    </li>
+
+    {% if productos.has_next %}
+    <li class="page-item">
+      <a class="page-link"
+         href="?page={{ productos.next_page_number }}
+                {% if request.GET.tipo %}&tipo={{ request.GET.tipo }}{% endif %}
+                {% if request.GET.genero %}&genero={{ request.GET.genero }}{% endif %}
+                {% if request.GET.filtro %}&filtro={{ request.GET.filtro }}{% endif %}">
+        Siguiente
+      </a>
+    </li>
+    {% endif %}
+
+  </ul>
+</nav>
+{% endif %}
+
+{% endblock %}

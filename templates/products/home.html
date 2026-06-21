@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Inicio{% endblock %}
+
+{% block content %}
+<div class="text-center mb-4">
+
+  <h1>Bienvenidos a</h1> 
+  <h1>⚜PARFVMSS⚜</h1>
+  <p style="font-weight: 600; font-size: 1.1rem; line-height: 1.4;">
+    Tu destino <i>Premium</i> y el hub perfecto donde coleccionistas y amantes del aroma pueden <b>comprar, vender<br>y conectar</b>
+    para descubrir fragancias únicas, ¡tanto nuevas como testers!<br>
+  </p>
+
+<!-- Logo debajo del texto -->
+<div style="margin-top: 1.5rem;">
+  <img src="/media/productos/logo.png"
+       alt="PARFVMSS"
+       style="max-width: 220px; height: auto;">
+</div>
+<br>
+  <a href="/productos/" class="btn btn-secondary">Ver perfumes</a>
+
+  <hr class="my-4">
+
+  {# 1) Vendedor o ambos: botón para publicar #}
+  {% if user.is_authenticated and user.rol != "buyer" %}
+      <a href="{% url 'product-create' %}" class="btn btn-success">
+          Subir nuevo producto
+      </a>
+
+  {# 2) Comprador logueado: mensaje específico #}
+  {% elif user.is_authenticated and user.rol == "buyer" %}
+      <p class="mt-2">
+        Estás registrado como <strong>comprador</strong>.  
+        Si querés publicar perfumes, cambiá tu rol a vendedor en tu perfil.
+      </p>
+
+  {# 3) Invitado: que inicie sesión/registre como vendedor #}
+  {% else %}
+      <p class="mt-2">
+        <a href="/accounts/login/">Iniciá sesión</a> o
+        <a href="/accounts/signup/">registrate como vendedor</a>
+        para subir tus productos.
+      </p>
+  {% endif %}
+
+</div>
+{% endblock %}

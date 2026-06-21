@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}Inicio de sesión cancelado{% endblock %}
+
+{% block content %}
+<div class="auth-container" style="text-align: center;">
+  
+  <!-- Icono de cancelación -->
+  <div style="width: 100px; height: 100px; margin: 0 auto 2rem; background: linear-gradient(135deg, #ef4444, #dc2626); border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 40px rgba(239, 68, 68, 0.3);">
+    <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="18" y1="6" x2="6" y2="18"></line>
+      <line x1="6" y1="6" x2="18" y2="18"></line>
+    </svg>
+  </div>
+
+  <h2 style="margin-bottom: 1rem;">Inicio de sesión cancelado</h2>
+
+  <p style="color: var(--text-secondary); font-size: 1.1rem; margin-bottom: 2rem;">
+    Ha decidido cancelar el inicio de sesión en nuestro sitio usando una de sus cuentas. 
+    Si ha sido un error, por favor 
+    <a href="{% url 'account_login' %}" style="font-weight: 600;">inicie sesión</a>.
+  </p>
+
+  <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+    <a href="{% url 'account_login' %}" class="btn btn-primary">
+      🔑 Iniciar sesión
+    </a>
+    <a href="{% url 'account_signup' %}" class="btn btn-secondary">
+      ✨ Registrarme
+    </a>
+    <a href="/" class="btn btn-secondary">
+      🏠 Ir al inicio
+    </a>
+  </div>
+
+</div>
+{% endblock %}

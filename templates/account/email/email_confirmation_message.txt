@@ -1,0 +1,12 @@
+¡Hola {{ user.username }}!
+
+Gracias por registrarte en PARFVMSS ⚜
+
+Para activar tu cuenta, hacé clic en el siguiente enlace:
+
+{{ activate_url }}
+
+Si no iniciaste este registro, podés ignorar este correo.
+
+—
+El equipo de PARFVMSS

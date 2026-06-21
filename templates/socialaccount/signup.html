@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}Completar registro{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+  <h2>Registrarse</h2>
+
+  <p style="color: var(--text-secondary); margin: 1.5rem 0; text-align: center;">
+    Se dispone a usar su cuenta de Google para acceder a example.com. 
+    Como paso final, por favor complete el siguiente formulario:
+  </p>
+
+  {% if form.errors %}
+    <div class="alert alert-danger">
+      Por favor corrija los errores abajo.
+    </div>
+  {% endif %}
+
+  <form method="post" action="{% url 'socialaccount_signup' %}">
+    {% csrf_token %}
+
+    <!-- Email -->
+    <div class="form-group">
+      <label for="{{ form.email.id_for_label }}" class="form-label">
+        Correo electrónico:
+      </label>
+      <input type="email" 
+             name="{{ form.email.name }}"
+             id="{{ form.email.id_for_label }}"
+             value="{{ form.email.value|default:'' }}"
+             class="form-control"
+             placeholder="tu@email.com"
+             readonly
+             style="background: rgba(0,0,0,0.05);">
+      {% if form.email.errors %}
+        <div class="text-danger mt-1">
+          {% for error in form.email.errors %}{{ error }}{% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Username (si lo requiere tu config) -->
+    {% if form.username %}
+    <div class="form-group">
+      <label for="{{ form.username.id_for_label }}" class="form-label">
+        Nombre de usuario:
+      </label>
+      <input type="text" 
+             name="{{ form.username.name }}"
+             id="{{ form.username.id_for_label }}"
+             value="{{ form.username.value|default:'' }}"
+             class="form-control"
+             placeholder="usuario123">
+      {% if form.username.errors %}
+        <div class="text-danger mt-1">
+          {% for error in form.username.errors %}{{ error }}{% endfor %}
+        </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <hr style="margin: 1.5rem 0;">
+
+    <!-- Checkboxes de rol -->
+    <div class="form-group">
+      <label class="form-label" style="margin-bottom: 1rem;">
+        ¿Cómo te querés registrar?
+      </label>
+
+      <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+        <label class="rol-checkbox">
+          <input type="checkbox" 
+                 name="is_buyer"
+                 id="id_is_buyer">
+          <span>🛒 Comprador</span>
+        </label>
+
+        <label class="rol-checkbox">
+          <input type="checkbox" 
+                 name="is_seller"
+                 id="id_is_seller">
+          <span>💼 Vendedor</span>
+        </label>
+      </div>
+    </div>
+
+    {% if redirect_field_value %}
+      <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">
+    {% endif %}
+
+    <button type="submit" class="btn btn-primary w-100 mt-3">
+      Registrarme
+    </button>
+  </form>
+
+</div>
+
+<style>
+  .rol-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem 1.5rem;
+    border: 2px solid rgba(0,0,0,0.1);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: var(--transition);
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .rol-checkbox input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    accent-color: var(--accent);
+  }
+
+  .rol-checkbox span {
+    font-weight: 600;
+  }
+
+  .rol-checkbox:hover {
+    border-color: var(--accent);
+    background: rgba(201, 169, 97, 0.05);
+    transform: translateY(-2px);
+  }
+
+  .rol-checkbox:has(input:checked) {
+    border-color: var(--accent);
+    background: linear-gradient(135deg, rgba(201, 169, 97, 0.1), rgba(232, 213, 168, 0.1));
+  }
+</style>
+{% endblock %}

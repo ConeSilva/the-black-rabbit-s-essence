@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}Login con Google{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+  <h2>Inicio de sesión mediante Google</h2>
+  
+  <p style="color: var(--text-secondary); margin: 1.5rem 0;">
+    Se dispone a iniciar sesión usando una cuenta externa desde Google.
+  </p>
+
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-primary w-100">
+      Continuar
+    </button>
+  </form>
+
+  <hr style="margin: 2rem 0;">
+
+  <div class="text-center">
+    <p><a href="{% url 'account_login' %}">← Volver al login normal</a></p>
+  </div>
+</div>
+{% endblock %}

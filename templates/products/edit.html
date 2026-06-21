@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="auth-container">
+    <h2 class="title">Nuevo Perfume</h2>
+
+    <form method="POST" enctype="multipart/form-data" class="auth-form">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="btn-auth">Guardar</button>
+    </form>
+</div>
+{% endblock %}

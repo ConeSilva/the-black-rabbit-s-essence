@@ -1,0 +1,454 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}PARFVMSS{% endblock %}</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+
+  <link rel="icon" type="image/png" href="/media/productos/logo.png">
+
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+  <style>
+    /* ---------------- Floating chat styles ---------------- */
+    #chat-toggle {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg,#6f42c1,#6610f2);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color: white;
+      font-size: 26px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      cursor: pointer;
+      z-index: 99999;
+      border: none;
+    }
+
+    #chat-window {
+      position: fixed;
+      right: 20px;
+      bottom: 86px; /* encima del botón */
+      width: 340px;
+      height: 460px;
+      max-width: calc(100% - 40px);
+      background: linear-gradient(180deg, #ffffff, #fbfbfe);
+      border-radius: 14px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 99999;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    #chat-header {
+      background: linear-gradient(135deg,#7C3AED,#4C1D95);
+      color: white;
+      padding: 10px 12px;
+      font-weight: 600;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+    }
+    #chat-header .title { display:flex; align-items:center; gap:8px; }
+    #chat-header .title img { width:28px; height:28px; border-radius:50%; }
+
+    #chat-messages {
+      flex:1;
+      padding:12px;
+      overflow-y:auto;
+      background:#F7F7FB;
+    }
+
+    .msg {
+      display:inline-block;
+      padding:10px 12px;
+      border-radius:14px;
+      margin-bottom:10px;
+      max-width:78%;
+      line-height:1.3;
+      font-size:14px;
+    }
+    .msg.bot {
+      background:#ffffff;
+      border:1px solid #E6E6F0;
+      color:#222;
+      margin-right:auto;
+    }
+    .msg.user {
+      background: linear-gradient(135deg,#6f42c1,#6610f2);
+      color:#fff;
+      margin-left:auto;
+    }
+
+    .msg .meta {
+      display:block;
+      font-size:11px;
+      opacity:0.7;
+      margin-top:6px;
+    }
+
+    #chat-input-area {
+      display:flex;
+      gap:8px;
+      padding:10px;
+      border-top:1px solid #eee;
+      background:white;
+    }
+    #chat-input {
+      flex:1;
+      padding:8px 10px;
+      border-radius:8px;
+      border:1px solid #e6e6e6;
+      outline:none;
+      font-size:14px;
+    }
+    #chat-send {
+      background:#4C1D95;
+      color:#fff;
+      border:none;
+      padding:8px 12px;
+      border-radius:8px;
+      cursor:pointer;
+    }
+
+    @media (max-width:480px){
+      #chat-window {
+        width:94%;
+        height:72vh;
+        right:10px;
+        bottom:76px;
+      }
+      #chat-toggle {
+        right:12px;
+        bottom:12px;
+        width:48px;
+        height:48px;
+        font-size:20px;
+      }
+    }
+
+    /* Abrir el dropdown al pasar el mouse (hover) */
+    .nav-item.dropdown:hover .dropdown-menu {
+      display: block;
+      margin-top: 0;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Navbar con carrito y usuario -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center" href="/">
+      <!-- LOGO -->
+      <img src="/media/productos/logo.png"
+           alt="PARFVMSS"
+           style="height:32px; width:auto; margin-right:8px;">
+      Inicio PARFVMSS
+    </a>
+      
+    <ul class="navbar-nav ms-auto">
+        {% if user.is_authenticated %}
+          <li class="nav-item">
+            <a class="nav-link text-light me-3" href="{% url 'cart-detail' %}">
+              Carrito{% if cart_total_items %} ({{ cart_total_items }}){% endif %}
+            </a>
+          </li>
+
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle text-light" href="#" id="userDropdown"
+               role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              {{ user.username }}
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+              <li>
+                <a class="dropdown-item" href="{% url 'user-profile' %}">
+                  Ver perfil
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item" href="{% url 'cart-my-orders' %}">
+                  Mis pedidos
+                </a>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <a class="dropdown-item" href="/accounts/logout/">
+                  Cerrar sesión
+                </a>
+              </li>
+            </ul>
+          </li>
+        {% else %}
+          <li class="nav-item">
+            <a class="nav-link text-light me-3" href="/accounts/login/">Ingresar</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link text-light" href="/accounts/signup/">Registrarme</a>
+          </li>
+        {% endif %}
+      </ul>
+    </div>
+  </nav>
+  <!-- Fin Navbar -->
+  
+  <!-- Mensajes flash -->
+  {% if messages %}
+    <div class="container mt-3">
+      {% for message in messages %}
+        <div
+          class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show"
+          role="alert"
+        >
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="container mt-4">
+    {% block content %}{% endblock %}
+  </div>
+
+  {% if request.path == "/" %}
+    <!-- ================= CHAT FLOTANTE (solo en home) ================= -->
+    <button id="chat-toggle" aria-label="Abrir chat">💬</button>
+
+    <div id="chat-window" role="dialog" aria-label="Chat del sitio">
+      <div id="chat-header">
+        <div class="title">
+          <img src="{% static 'img/bot-avatar.png' %}" alt="bot" onerror="this.style.display='none'">
+          <span>Asistente de Mercadito</span>
+        </div>
+        <button id="chat-close" style="background:transparent;border:none;color:white;font-size:20px;cursor:pointer">×</button>
+      </div>
+
+      <div id="chat-messages" aria-live="polite"></div>
+
+      <div id="chat-input-area">
+        <input id="chat-input" type="text" placeholder="Escribe tu mensaje..." autocomplete="off" />
+        <button id="chat-send">Enviar</button>
+      </div>
+    </div>
+    <!-- ================= FIN CHAT FLOTANTE ================= -->
+  {% endif %}
+
+  <!-- CSRF helper + global user vars -->
+  <script>
+    function getCookie(name) {
+      let cookieValue = null;
+      if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let cookie of cookies) {
+          cookie = cookie.trim();
+          if (cookie.startsWith(name + '=')) {
+            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+            break;
+          }
+        }
+      }
+      return cookieValue;
+    }
+    const csrftoken = getCookie('csrftoken');
+
+    const CURRENT_USER_ID = {% if user.is_authenticated %}{{ request.user.id }}{% else %}null{% endif %};
+    const CURRENT_USERNAME = {% if user.is_authenticated %}"{{ request.user.username|escapejs }}"{% else %}null{% endif %};
+  </script>
+
+  <!-- Chat logic -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const chatToggle = document.getElementById('chat-toggle');
+      const chatWindow = document.getElementById('chat-window');
+      const chatClose = document.getElementById('chat-close');
+      const chatMessages = document.getElementById('chat-messages');
+      const chatInput = document.getElementById('chat-input');
+      const chatSend = document.getElementById('chat-send');
+
+      let welcomeShown = false;
+      let pollingInterval = null;
+
+      function escapeHtml(unsafe) {
+        return String(unsafe)
+          .replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+          .replaceAll('"','&quot;').replaceAll("'",'&#039;');
+      }
+      function formatTimestamp(ts){
+        try {
+          return new Date(ts).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+        } catch(e){
+          return '';
+        }
+      }
+
+      function addBotMessage(text, meta='') {
+        const b = document.createElement('div');
+        b.classList.add('msg','bot');
+        b.innerHTML = `<div>${escapeHtml(text)}</div>` + (meta? `<span class="meta">${escapeHtml(meta)}</span>` : '');
+        chatMessages.appendChild(b);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+      function addUserMessage(text, meta='') {
+        const b = document.createElement('div');
+        b.classList.add('msg','user');
+        b.innerHTML = `<div>${escapeHtml(text)}</div>` + (meta? `<span class="meta">${escapeHtml(meta)}</span>` : '');
+        chatMessages.appendChild(b);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+
+      async function loadMessages() {
+        try {
+          const res = await fetch('/chat/messages/', { credentials: 'same-origin' });
+          if (!res.ok) return;
+          const data = await res.json();
+
+          chatMessages.innerHTML = '';
+          data.forEach(m => {
+            const isCurrentUser =
+              (CURRENT_USER_ID && m.user === CURRENT_USER_ID) ||
+              (CURRENT_USERNAME && m.user_username === CURRENT_USERNAME);
+            if (isCurrentUser) {
+              addUserMessage(
+                m.message,
+                m.user_username ? `${m.user_username} • ${formatTimestamp(m.timestamp)}` : formatTimestamp(m.timestamp)
+              );
+            } else {
+              addBotMessage(
+                m.message,
+                m.user_username ? `${m.user_username} • ${formatTimestamp(m.timestamp)}` : formatTimestamp(m.timestamp)
+              );
+            }
+          });
+        } catch (err) {
+          console.error('Error loading messages:', err);
+        }
+      }
+
+      async function sendToBotEndpoint(text) {
+        try {
+          addUserMessage(text, CURRENT_USERNAME ? `${CURRENT_USERNAME} • ahora` : 'ahora');
+          chatInput.value = '';
+
+          const typing = document.createElement('div');
+          typing.className = 'msg bot';
+          typing.innerHTML = '<div>Escribiendo…</div>';
+          chatMessages.appendChild(typing);
+          chatMessages.scrollTop = chatMessages.scrollHeight;
+
+          const res = await fetch('/chat/chat_api/', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrftoken },
+            body: JSON.stringify({ user: CURRENT_USER_ID, message: text })
+          });
+
+          typing.remove();
+
+          if (!res.ok) {
+            addBotMessage('Lo siento, hubo un error respondiendo tu consulta. Intentá de nuevo más tarde.');
+            return;
+          }
+
+          const j = await res.json();
+          const reply = j.response || 'No entendí tu consulta.';
+          addBotMessage(reply);
+
+        } catch (err) {
+          console.error('Error llamando a /chat/chat_api/:', err);
+          addBotMessage('Error de red. Intentá de nuevo en un momento.');
+        }
+      }
+
+      async function sendToApi(text) {
+        if (CURRENT_USER_ID) {
+          try {
+            const res = await fetch('/chat/messages/', {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrftoken },
+              body: JSON.stringify({ message: text })
+            });
+            if (res.status === 201 || res.ok) {
+              addUserMessage(text, CURRENT_USERNAME ? `${CURRENT_USERNAME} • ahora` : 'ahora');
+              chatInput.value = '';
+              setTimeout(loadMessages, 800);
+              return;
+            } else if (res.status === 403) {
+              return sendToBotEndpoint(text);
+            } else {
+              console.warn('POST /chat/messages/ returned', res.status);
+              return sendToBotEndpoint(text);
+            }
+          } catch (err) {
+            console.error('Error posting to /chat/messages/:', err);
+            return sendToBotEndpoint(text);
+          }
+        } else {
+          return sendToBotEndpoint(text);
+        }
+      }
+
+      chatToggle && chatToggle.addEventListener('click', async (e) => {
+        e.preventDefault();
+        chatWindow.style.display = 'flex';
+
+        if (!welcomeShown) {
+          addBotMessage('¡Hola! 👋 Soy el asistente del sitio. Puedo ayudarte con productos, precios y envíos.');
+          addBotMessage('Contame brevemente qué necesitás o escribí el nombre del producto.');
+          welcomeShown = true;
+        }
+
+        await loadMessages();
+
+        if (!pollingInterval && CURRENT_USER_ID) {
+          pollingInterval = setInterval(loadMessages, 3000);
+        }
+
+        setTimeout(() => { chatInput && chatInput.focus(); }, 120);
+      });
+
+      chatClose && chatClose.addEventListener('click', () => {
+        chatWindow.style.display = 'none';
+        if (pollingInterval) {
+          clearInterval(pollingInterval);
+          pollingInterval = null;
+        }
+      });
+
+      chatSend && chatSend.addEventListener('click', () => {
+        const text = chatInput.value && chatInput.value.trim();
+        if (!text) return;
+        sendToApi(text);
+      });
+
+      chatInput && chatInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const text = chatInput.value && chatInput.value.trim();
+          if (!text) return;
+          sendToApi(text);
+        }
+      });
+
+      window.addEventListener('beforeunload', () => {
+        if (pollingInterval) clearInterval(pollingInterval);
+      });
+    });
+  </script>
+
+  <!-- JS de Bootstrap -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

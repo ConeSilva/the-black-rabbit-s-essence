@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="auth-container">
+
+    <h2 class="title">Crear Cuenta</h2>
+
+    <form method="POST" class="auth-form">
+        {% csrf_token %}
+        {{ form.as_p }}
+
+        <button type="submit" class="btn-auth">Registrarme</button>
+    </form>
+
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Pago pendiente{% endblock %}
+
+{% block content %}
+<h2 class="text-dark mb-4">Tu pago quedó pendiente</h2>
+<p class="text-dark">
+  Mercado Pago está procesando tu pago. Te avisaremos a tu correo cuando se acredite.
+</p>
+<a href="{% url 'cart-detail' %}" class="btn btn-outline-primary mt-3">
+  Volver al carrito
+</a>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Pago fallido{% endblock %}
+
+{% block content %}
+<h2 class="text-dark mb-4">El pago no se pudo completar</h2>
+<p class="text-dark">
+  Podés intentar nuevamente o revisar los datos de tu medio de pago.
+</p>
+<a href="{% url 'cart-detail' %}" class="btn btn-outline-primary mt-3">
+  Volver al carrito
+</a>
+{% endblock %}

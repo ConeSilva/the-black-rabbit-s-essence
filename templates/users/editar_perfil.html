@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block title %}Editar perfil{% endblock %}
+
+{% block content %}
+<div style="max-width: 700px; margin: 0 auto;">
+  
+  <a href="{% url 'user-profile' %}" class="btn btn-secondary mb-4">
+    ← Volver a mi perfil
+  </a>
+
+  <div style="background: white; border-radius: 20px; padding: 3rem; box-shadow: var(--shadow-lg);">
+    
+    <h2 style="margin-bottom: 2rem; text-align: center;">
+      Editar mi perfil
+    </h2>
+
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      <!-- Nombre -->
+      <div class="form-group">
+        <label for="id_first_name" class="form-label">
+          Nombre:
+        </label>
+        <input type="text" 
+               name="first_name"
+               id="id_first_name"
+               value="{{ form.first_name.value|default:'' }}"
+               class="form-control"
+               placeholder="Tu nombre">
+      </div>
+
+      <!-- Apellido -->
+      <div class="form-group">
+        <label for="id_last_name" class="form-label">
+          Apellido:
+        </label>
+        <input type="text" 
+               name="last_name"
+               id="id_last_name"
+               value="{{ form.last_name.value|default:'' }}"
+               class="form-control"
+               placeholder="Tu apellido">
+      </div>
+
+      <!-- Correo -->
+      <div class="form-group">
+        <label for="id_email" class="form-label">
+          Correo:
+        </label>
+        <input type="email" 
+               name="email"
+               id="id_email"
+               value="{{ form.email.value|default:'' }}"
+               class="form-control"
+               placeholder="tu@email.com"
+               required>
+      </div>
+
+      <!-- Domicilio -->
+      <div class="form-group">
+        <label for="id_domicilio" class="form-label">
+          Domicilio:
+        </label>
+        <input type="text" 
+               name="domicilio"
+               id="id_domicilio"
+               value="{{ profile_form.domicilio.value|default:'' }}"
+               class="form-control"
+               placeholder="Calle 123, CABA">
+      </div>
+
+      <hr style="margin: 1.5rem 0;">
+
+      <!-- Checkboxes de rol con emojis -->
+      <div class="form-group">
+        <label class="form-label" style="margin-bottom: 1rem;">
+          ¿Cómo querés usar tu cuenta?
+        </label>
+
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+          <label class="rol-checkbox">
+            <input type="checkbox" 
+                   name="is_buyer"
+                   id="id_is_buyer"
+                   {% if user.rol == 'buyer' or user.rol == 'both' %}checked{% endif %}>
+            <span>🛒 Comprador</span>
+          </label>
+
+          <label class="rol-checkbox">
+            <input type="checkbox" 
+                   name="is_seller"
+                   id="id_is_seller"
+                   {% if user.rol == 'seller' or user.rol == 'both' %}checked{% endif %}>
+            <span>💼 Vendedor</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Foto de perfil -->
+      <div class="form-group">
+        <label class="form-label">
+          Foto de perfil:
+        </label>
+        
+        {% if profile and profile.avatar %}
+          <div style="margin-bottom: 1rem; text-align: center;">
+            <img src="{{ profile.avatar.url }}" 
+                 style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; box-shadow: var(--shadow-md); margin-bottom: 1rem;"
+                 alt="Avatar actual">
+            <div>
+              <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; justify-content: center;">
+                <input type="checkbox" name="avatar-clear" id="id_avatar-clear">
+                <span style="color: var(--text-secondary); font-size: 0.9rem;">Eliminar foto actual</span>
+              </label>
+            </div>
+          </div>
+        {% endif %}
+
+        <div style="margin-top: 1rem; text-align: center;">
+          <label class="btn btn-secondary" style="cursor: pointer; display: inline-block;">
+            📁 Seleccionar nueva foto
+            <input type="file" 
+                   name="avatar"
+                   id="id_avatar"
+                   accept="image/*"
+                   style="display: none;"
+                   onchange="this.parentElement.nextElementSibling.textContent = this.files[0]?.name || 'Ningún archivo seleccionado'">
+          </label>
+          <div style="margin-top: 0.5rem; color: var(--text-secondary); font-size: 0.9rem;">
+            Ningún archivo seleccionado
+          </div>
+        </div>
+      </div>
+
+      <!-- Botones -->
+      <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+        <button type="submit" class="btn btn-success flex-fill">
+          ✓ Guardar cambios
+        </button>
+        <a href="{% url 'user-profile' %}" class="btn btn-secondary flex-fill">
+          Cancelar
+        </a>
+      </div>
+
+    </form>
+
+  </div>
+</div>
+
+<style>
+  .rol-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem 1.5rem;
+    border: 2px solid rgba(0,0,0,0.1);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: var(--transition);
+    flex: 1;
+    min-width: 200px;
+    background: white;
+  }
+
+  .rol-checkbox input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    accent-color: var(--accent);
+  }
+
+  .rol-checkbox span {
+    font-weight: 600;
+    font-size: 1rem;
+  }
+
+  .rol-checkbox:hover {
+    border-color: var(--accent);
+    background: rgba(201, 169, 97, 0.05);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .rol-checkbox:has(input:checked) {
+    border-color: var(--accent);
+    background: linear-gradient(135deg, rgba(201, 169, 97, 0.1), rgba(232, 213, 168, 0.1));
+    box-shadow: 0 0 0 4px rgba(201, 169, 97, 0.1);
+  }
+</style>
+{% endblock %}

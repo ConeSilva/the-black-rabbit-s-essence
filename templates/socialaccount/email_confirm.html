@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}Confirmar email{% endblock %}
+
+{% block content %}
+<div class="auth-container" style="text-align: center;">
+  
+  <h2 style="margin-bottom: 1.5rem;">Confirmar dirección de email</h2>
+
+  {% if confirmation %}
+    <p style="color: var(--text-secondary); font-size: 1.1rem; margin-bottom: 2rem;">
+      Por favor, confirma que <strong>{{ confirmation.email_address.email }}</strong> 
+      es tu dirección de correo electrónico.
+    </p>
+
+    <form method="post" action="{% url 'account_confirm_email' confirmation.key %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary">
+        ✓ Confirmar
+      </button>
+    </form>
+  {% else %}
+    <p style="color: var(--text-secondary); font-size: 1.1rem; margin-bottom: 2rem;">
+      Este enlace de confirmación ha expirado o no es válido.
+    </p>
+    <a href="{% url 'account_email' %}" class="btn btn-secondary">
+      Volver
+    </a>
+  {% endif %}
+
+</div>
+{% endblock %}
