@@ -9,8 +9,14 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.environ.get("SECRET_KEY")
 
-DEBUG = True 
+#DEBUG = True
+DEBUG = False 
 ALLOWED_HOSTS = ["*"]
+#ALLOWED_HOST = [
+#    "127.0.0.1",
+#    "localhost",
+#    ".onrender.com"
+#]
 
 
 
